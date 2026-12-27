@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B1A33" />
+  <meta name="description" content="A Happy New Year greeting for Aila, from Kani." />
+  <title>Happy New Year, Aila</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ---------- Design tokens ---------- */
+    :root {
+      --navy: #0B1A33;
+      --navy-2: #12284d;
+      --maroon: #6E1430;
+      --maroon-dark: #570f26;
+      --gold: #E8C36A;
+      --gold-soft: #f2d491;
+      --cream: #FFF5E1;
+      --cream-dim: rgba(255, 245, 225, 0.72);
+      --line: rgba(232, 195, 106, 0.28);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body { min-height: 100%; }
+
+    body {
+      font-family: "Poppins", system-ui, -apple-system, sans-serif;
+      color: var(--cream);
+      background:
+        radial-gradient(1200px 700px at 80% -10%, #1b3a66 0%, transparent 55%),
+        radial-gradient(900px 600px at 10% 110%, #162f56 0%, transparent 50%),
+        var(--navy);
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ---------- Canvas sky (stars + fireworks) ---------- */
+    #sky {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* The crescent moon is the secret button (pure CSS, no image).
+       Decorative until the greeting appears, then it arms. */
+    .moon-btn {
+      position: fixed;
+      top: 4vh;
+      right: 7vw;
+      z-index: 3;
+      width: 74px;
+      padding: 6px 0 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: transparent;
+      border: 0;
+      cursor: pointer;
+      pointer-events: none;
+    }
+    .moon-btn.armed { pointer-events: auto; }
+    .moon-btn.used { pointer-events: none; }
+    .moon-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; border-radius: 50%; }
+
+    .moon {
+      display: block;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      box-shadow: 12px 5px 0 0 rgba(255, 245, 225, 0.92);
+      transform: rotate(-18deg);
+      filter: drop-shadow(0 0 14px rgba(232, 195, 106, 0.35));
+    }
+    .moon-hint {
+      margin-top: 5px;
+      font-size: 0.62rem;
+      letter-spacing: 0.1em;
+      color: var(--cream-dim);
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.6s ease;
+    }
+    .moon-btn.armed .moon-hint { opacity: 1; animation: moonPulse 2.4s ease-in-out infinite; }
+    .moon-btn.used .moon-hint { opacity: 0; animation: none; }
+    @keyframes moonPulse {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+
+    main { position: relative; z-index: 2; }
+
+    /* Fixed overlays (not document flow) so the greeting starts at the
+       top of the viewport the moment the card fades away. */
+    .screen {
+      position: fixed;
+      inset: 0;
+      overflow-y: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 18px calc(24px + env(safe-area-inset-bottom));
+    }
+
+    .hidden { display: none !important; }
+
+    /* ---------- Start card ---------- */
+    #startScreen { transition: opacity 0.55s ease, visibility 0.55s; }
+    #startScreen.leaving { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .card {
+      width: min(88vw, 420px);
+      background: linear-gradient(160deg, #7d1838 0%, var(--maroon) 55%, var(--maroon-dark) 100%);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      padding: clamp(34px, 7vw, 48px) clamp(24px, 6vw, 40px);
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 245, 225, 0.12);
+    }
+
+    .eyebrow {
+      color: var(--gold);
+      font-size: 0.72rem;
+      font-weight: 600;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      margin-bottom: 16px;
+    }
+
+    .script {
+      font-family: "Great Vibes", cursive;
+      font-weight: 400;
+      line-height: 1.15;
+    }
+
+    .card .script {
+      font-size: clamp(2.4rem, 9vw, 3.1rem);
+      color: var(--cream);
+      margin-bottom: 12px;
+    }
+
+    .card .sub {
+      color: var(--cream-dim);
+      font-size: 0.95rem;
+      margin-bottom: 28px;
+    }
+
+    /* ---------- Buttons ---------- */
+    .btn {
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--cream);
+      background: linear-gradient(160deg, #7d1838, var(--maroon-dark));
+      border: 1px solid var(--gold);
+      border-radius: 999px;
+      padding: 13px 42px;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+    .btn:hover { filter: brightness(1.15); transform: translateY(-1px); }
+    .btn:active { transform: translateY(1px) scale(0.98); }
+    .btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+    /* ---------- Greeting screen ---------- */
+    #greetingScreen { align-items: flex-start; overscroll-behavior: contain; }
+
+    .greeting-inner {
+      width: min(92vw, 560px);
+      text-align: center;
+      opacity: 0;
+      transform: translateY(16px);
+      pointer-events: none;
+      transition: opacity 1s ease, transform 1s ease;
+    }
+    .greeting-inner.revealed { opacity: 1; transform: none; pointer-events: auto; }
+
+    /* Space reserved for the firework name (canvas draws on top of the sky) */
+    #nameAnchor { height: clamp(170px, 30vh, 280px); }
+
+    .greeting-inner h2 {
+      font-size: clamp(2.6rem, 10vw, 4rem);
+      color: var(--gold);
+      text-shadow: 0 0 26px rgba(232, 195, 106, 0.35);
+      margin-bottom: 18px;
+    }
+
+    .message {
+      color: var(--cream);
+      font-size: clamp(1rem, 4vw, 1.13rem);
+      line-height: 1.75;
+      max-width: 46ch;
+      margin: 0 auto 20px;
+    }
+
+    .sign {
+      font-family: "Great Vibes", cursive;
+      font-size: clamp(1.7rem, 6vw, 2.1rem);
+      color: var(--gold-soft);
+      margin-bottom: 26px;
+    }
+
+    /* ---------- Hidden secret message (revealed via the moon button) ---------- */
+    .secret-message {
+      max-width: 42ch;
+      margin: 0 auto 28px;
+      padding: 20px 22px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: linear-gradient(160deg, rgba(125, 24, 56, 0.55), rgba(87, 15, 38, 0.55));
+      color: var(--cream);
+      font-size: 0.98rem;
+      line-height: 1.7;
+    }
+    .secret-message .secret-title {
+      display: block;
+      font-size: 1.7rem;
+      line-height: 1.2;
+      color: var(--gold);
+      margin-bottom: 6px;
+    }
+    .secret-message .future { color: var(--gold); font-weight: 600; }
+    .secret-message.show { animation: secretIn 0.8s ease both; }
+    @keyframes secretIn {
+      from { opacity: 0; transform: translateY(10px) scale(0.98); }
+      to { opacity: 1; transform: none; }
+    }
+
+    .actions { display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .hint { font-size: 0.82rem; color: var(--cream-dim); }
+
+    /* ---------- Small screens / landscape tweaks ---------- */
+    @media (max-width: 480px) {
+      .moon-btn { top: 3vh; right: 5vw; }
+      .moon { width: 38px; height: 38px; }
+    }
+    @media (max-height: 500px) and (orientation: landscape) {
+      #nameAnchor { height: 120px; }
+      .screen { align-items: flex-start; }
+    }
+
+    /* ---------- Reduced motion: no slide/fade travel ---------- */
+    @media (prefers-reduced-motion: reduce) {
+      #startScreen { transition: none; }
+      .greeting-inner { transition: opacity 0.01s linear; transform: none; }
+      .secret-message.show { animation: none; }
+      .moon-btn.armed .moon-hint { animation: none; }
+      .moon-hint { transition: none; }
+      .btn { transition: none; }
+      .btn:hover, .btn:active { transform: none; }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="sky" aria-hidden="true"></canvas>
+  <!-- The moon itself is the secret button: tap it to reveal the hidden message -->
+  <button id="secretBtn" class="moon-btn" type="button" aria-label="Reveal a secret message for Aila" aria-expanded="false" aria-controls="secretMessage">
+    <span class="moon" aria-hidden="true"></span>
+    <span class="moon-hint" aria-hidden="true">psst… tap me ✦</span>
+  </button>
+
+  <main>
+    <!-- ================= Start screen ================= -->
+    <section id="startScreen" class="screen">
+      <div class="card">
+        <p class="eyebrow">✦ &nbsp;A New Year Wish&nbsp; ✦</p>
+        <!-- Edit the name / text here -->
+        <h1 class="script">Aila, I have something for you</h1>
+        <p class="sub">Tap open when you&rsquo;re ready.</p>
+        <button id="openBtn" class="btn" type="button">Open</button>
+      </div>
+    </section>
+
+    <!-- ================= Greeting screen ================= -->
+    <section id="greetingScreen" class="screen hidden">
+      <div class="greeting-inner" id="greetingInner">
+        <!-- The name "Aila" is spelled by firework sparks on the canvas here -->
+        <div id="nameAnchor" role="img" aria-label="Aila"></div>
+
+        <h2 class="script">Happy New Year 2027</h2>
+
+        <!-- Edit the message here -->
+        <p class="message">
+          I hope this year brings you good health, happiness, and many reasons
+          to smile. Thank you for being part of my year.
+        </p>
+
+        <!-- Edit the signature here -->
+        <p class="sign">From, Kani</p>
+
+        <!-- Hidden message (revealed by tapping the moon): edit the text below -->
+        <p id="secretMessage" class="secret-message" hidden>
+          <span class="secret-title script">psst, Aila…</span>
+          I hope I&rsquo;m not just part of your 2027, I hope I&rsquo;m part of your
+          <span class="future">future</span> too.
+        </p>
+
+        <div class="actions">
+          <button id="replayBtn" class="btn" type="button">Replay</button>
+          <p class="hint" id="tapHint">Tap anywhere to launch a firework</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    'use strict';
+
+    /* ============================================================
+       CONFIG — edit these to personalise the page
+       ============================================================ */
+    const CONFIG = {
+      name: 'Aila',                                   // spelled by firework sparks
+      goldColors: ['#E8C36A', '#F7DE9A', '#FFF5E1', '#D9A94F', '#F2C879'],
+    };
+
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const isSmallScreen = () => Math.min(window.innerWidth, window.innerHeight) < 600;
+
+    /* Particle budgets — kept modest so low-end phones stay smooth */
+    const BUDGET = isSmallScreen()
+      ? { stars: 75,  nameCount: 230, burstCount: 48, trailPerFrame: 2 }
+      : { stars: 120, nameCount: 340, burstCount: 72, trailPerFrame: 3 };
+
+    /* ============================================================
+       Canvas setup (DPR capped for performance)
+       ============================================================ */
+    const canvas = document.getElementById('sky');
+    const ctx = canvas.getContext('2d');
+    let W = 0, H = 0;
+
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, isSmallScreen() ? 1.75 : 2);
+      W = window.innerWidth;
+      H = window.innerHeight;
+      canvas.width = Math.round(W * dpr);
+      canvas.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      makeStars();
+      // If the spelled name is on screen, snap it to fresh positions.
+      if ((phase === 'hold' || phase === 'static') && nameParticles.length) {
+        const targets = getNameTargets();
+        nameParticles.forEach((p, i) => {
+          const t = targets[i % targets.length];
+          p.tx = t.x; p.ty = t.y; p.x = t.x; p.y = t.y;
+        });
+      }
+      // Reduced motion has no animation loop, so repaint the static sky here.
+      if (reducedMotion) {
+        ctx.clearRect(0, 0, W, H);
+        drawStars(0);
+        drawNameParticles(0);
+      }
+    }
+
+    /* ============================================================
+       Stars
+       ============================================================ */
+    let stars = [];
+    function makeStars() {
+      stars = Array.from({ length: BUDGET.stars }, () => ({
+        x: Math.random() * W,
+        y: Math.random() * H,
+        r: 0.4 + Math.random() * 1.1,
+        phase: Math.random() * Math.PI * 2,
+        speed: 0.4 + Math.random() * 1.1,
+      }));
+    }
+
+    function drawStars(now) {
+      for (const s of stars) {
+        // Reduced motion: stars stay still instead of twinkling.
+        const tw = reducedMotion ? 0.75 : 0.45 + 0.4 * Math.sin(now * 0.001 * s.speed + s.phase);
+        ctx.globalAlpha = Math.max(0.15, tw);
+        ctx.fillStyle = '#FFF5E1';
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    /* ============================================================
+       Small helpers
+       ============================================================ */
+    const rand = (min, max) => min + Math.random() * (max - min);
+    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    const clamp01 = v => Math.max(0, Math.min(1, v));
+    const lerp = (a, b, t) => a + (b - a) * t;
+    const easeOutCubic = t => 1 - Math.pow(1 - t, 3);
+    const easeInOutCubic = t => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+    /* ============================================================
+       Fireworks: rockets + burst sparks (used for taps & finale)
+       ============================================================ */
+    let rockets = [];   // { sx, sy, tx, ty, t, dur, isMain }
+    let sparks = [];    // { x, y, vx, vy, life, maxLife, size, color }
+
+    function launchRocket(tx, ty, isMain, duration) {
+      rockets.push({
+        sx: W / 2 + rand(-30, 30),
+        sy: H + 12,
+        tx, ty,
+        t: 0,
+        dur: duration || rand(700, 950),
+        isMain: !!isMain,
+      });
+    }
+
+    function explode(x, y) {
+      const count = BUDGET.burstCount;
+      for (let i = 0; i < count; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = rand(0.8, 5.2) * (W < 600 ? 0.85 : 1);
+        sparks.push({
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          life: 0,
+          maxLife: rand(55, 95),       // in frames (at 60fps)
+          size: rand(1.1, 2.3),
+          color: pick(CONFIG.goldColors),
+        });
+      }
+    }
+
+    function updateRockets(dtMs, step) {
+      for (let i = rockets.length - 1; i >= 0; i--) {
+        const r = rockets[i];
+        r.t += dtMs;
+        const p = clamp01(r.t / r.dur);
+        const e = easeOutCubic(p);
+        r.x = lerp(r.sx, r.tx, e);
+        r.y = lerp(r.sy, r.ty, e);
+
+        // Trail sparks behind the rocket.
+        for (let j = 0; j < BUDGET.trailPerFrame; j++) {
+          sparks.push({
+            x: r.x + rand(-1.5, 1.5), y: r.y + rand(0, 4),
+            vx: rand(-0.4, 0.4), vy: rand(0.4, 1.4),
+            life: 0, maxLife: rand(14, 30),
+            size: rand(0.8, 1.6), color: pick(CONFIG.goldColors),
+          });
+        }
+
+        if (p >= 1) {
+          rockets.splice(i, 1);
+          if (r.isMain) startNameBurst(r.tx, r.ty);
+          else explode(r.tx, r.ty);
+        }
+      }
+    }
+
+    function drawRockets() {
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = '#FFF5E1';
+      for (const r of rockets) {
+        if (r.x === undefined) continue;
+        ctx.globalAlpha = 0.95;
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, 2.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+
+    function updateSparks(step) {
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.life += step;
+        if (s.life >= s.maxLife) { sparks.splice(i, 1); continue; }
+        s.vy += 0.035 * step;          // gentle gravity
+        s.vx *= 0.985;
+        s.vy *= 0.99;
+        s.x += s.vx * step;
+        s.y += s.vy * step;
+      }
+      // Safety cap so rapid tapping can never flood a low-end phone.
+      if (sparks.length > 900) sparks.splice(0, sparks.length - 900);
+    }
+
+    function drawSparks() {
+      if (!sparks.length) return;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (const s of sparks) {
+        ctx.globalAlpha = 1 - s.life / s.maxLife;
+        ctx.fillStyle = s.color;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+
+    /* ============================================================
+       The name: sample the word, then gather sparks into it
+       ============================================================ */
+    let nameParticles = [];            // { x, y, vx, vy, sx, sy, tx, ty, delay, arc, phase, size, color }
+    let phase = 'idle';                // idle | rocket | burst | gather | hold | disperse | static | done
+    let phaseTime = 0;
+
+    const PHASES = { burst: 880, gather: 1650, hold: 4200, disperse: 1900 };
+
+    function nameCenter() {
+      const anchor = document.getElementById('nameAnchor');
+      const rect = anchor.getBoundingClientRect();
+      return {
+        x: W / 2,
+        y: rect.top + rect.height / 2,
+        maxW: Math.min(W * 0.88, 680),
+        maxH: Math.max(90, rect.height * 0.95),
+      };
+    }
+
+    // Render "Aila" off-screen and collect points along its strokes.
+    function getNameTargets() {
+      const { x: cx, y: cy, maxW, maxH } = nameCenter();
+      const off = document.createElement('canvas');
+      const octx = off.getContext('2d', { willReadFrequently: true });
+
+      // Fit the word inside maxW × maxH, whatever the screen size.
+      let fontSize = 140;
+      octx.font = `${fontSize}px "Great Vibes", cursive`;
+      const measured = octx.measureText(CONFIG.name).width || fontSize * 2;
+      fontSize = Math.floor(Math.min(fontSize * (maxW / measured), fontSize * 1.4));
+      octx.font = `${fontSize}px "Great Vibes", cursive`;
+      const textW = octx.measureText(CONFIG.name).width;
+      const scale = Math.min(1, maxH / (fontSize * 0.9));
+      const canvasW = Math.ceil(textW + 24);
+      const canvasH = Math.ceil(fontSize * 0.95 + 24);
+      off.width = canvasW;
+      off.height = canvasH;
+      octx.font = `${fontSize}px "Great Vibes", cursive`;
+      octx.textAlign = 'center';
+      octx.textBaseline = 'middle';
+      octx.fillStyle = '#ffffff';
+      octx.strokeStyle = '#ffffff';
+      octx.lineWidth = Math.max(1, fontSize * 0.02);   // slight thickening of thin strokes
+      const midX = canvasW / 2, midY = canvasH / 2;
+      octx.fillText(CONFIG.name, midX, midY);
+      octx.strokeText(CONFIG.name, midX, midY);
+
+      const data = octx.getImageData(0, 0, canvasW, canvasH).data;
+
+      // Grid-cell sampling: one spark per cell that touches a stroke, placed
+      // at that cell's centroid. This keeps thin hairline strokes (which a
+      // plain point sample would miss) and spaces sparks evenly along the
+      // letters, so the name stays readable. Cell size grows until the
+      // spark count fits the budget.
+      function sampleCells(cellPx) {
+        const pts = [];
+        for (let cellY = 0; cellY < canvasH; cellY += cellPx) {
+          for (let cellX = 0; cellX < canvasW; cellX += cellPx) {
+            let sumX = 0, sumY = 0, count = 0;
+            const yEnd = Math.min(cellY + cellPx, canvasH);
+            const xEnd = Math.min(cellX + cellPx, canvasW);
+            for (let py = cellY; py < yEnd; py++) {
+              for (let px = cellX; px < xEnd; px++) {
+                if (data[(py * canvasW + px) * 4 + 3] > 110) {
+                  sumX += px; sumY += py; count++;
+                }
+              }
+            }
+            if (count > 0) {
+              pts.push({
+                x: cx + (sumX / count - midX) * scale,
+                y: cy + (sumY / count - midY) * scale,
+              });
+            }
+          }
+        }
+        return pts;
+      }
+
+      let cellPx = 3;
+      let pts = sampleCells(cellPx);
+      while (pts.length > BUDGET.nameCount && cellPx < 16) {
+        cellPx++;
+        pts = sampleCells(cellPx);
+      }
+      return pts;
+    }
+
+    // The main firework bursts, then its sparks fly into the name shape.
+    function startNameBurst(x, y) {
+      const targets = getNameTargets();
+      nameParticles = targets.map(t => {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = rand(1.2, 6.2) * (W < 600 ? 0.85 : 1);
+        return {
+          x, y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.6,
+          sx: x, sy: y, tx: t.x, ty: t.y,
+          delay: rand(0, 260),
+          arc: rand(-22, 22),
+          phase: rand(0, Math.PI * 2),
+          size: rand(1.5, 2.5),
+          color: pick(CONFIG.goldColors),
+        };
+      });
+      phase = 'burst';
+      phaseTime = 0;
+    }
+
+    function updateNameParticles(dtMs, step, now) {
+      if (!nameParticles.length) return;
+      phaseTime += dtMs;
+
+      if (phase === 'burst') {
+        for (const p of nameParticles) {
+          p.vy += 0.045 * step;
+          p.vx *= 0.982; p.vy *= 0.99;
+          p.x += p.vx * step; p.y += p.vy * step;
+        }
+        if (phaseTime >= PHASES.burst) {
+          for (const p of nameParticles) { p.sx = p.x; p.sy = p.y; }
+          phase = 'gather';
+          phaseTime = 0;
+        }
+      } else if (phase === 'gather') {
+        let done = true;
+        for (const p of nameParticles) {
+          const local = clamp01((phaseTime - p.delay) / (PHASES.gather - p.delay));
+          if (local < 1) done = false;
+          const e = easeInOutCubic(local);
+          p.x = lerp(p.sx, p.tx, e);
+          p.y = lerp(p.sy, p.ty, e) - Math.sin(e * Math.PI) * p.arc * 0.4;
+        }
+        if (done || phaseTime >= PHASES.gather) {
+          phase = 'hold';
+          phaseTime = 0;
+          document.getElementById('greetingInner').classList.add('revealed');
+          secretBtn.classList.add('armed');   // the moon becomes tappable now
+        }
+      } else if (phase === 'hold') {
+        if (phaseTime >= PHASES.hold) {
+          for (const p of nameParticles) {
+            p.vx = rand(-0.7, 0.7);
+            p.vy = rand(-1.5, -0.4);
+          }
+          phase = 'disperse';
+          phaseTime = 0;
+        }
+      } else if (phase === 'disperse') {
+        for (const p of nameParticles) {
+          p.x += p.vx * step;
+          p.y += p.vy * step;
+          p.vy -= 0.004 * step;   // drift gently upward
+        }
+        if (phaseTime >= PHASES.disperse) {
+          nameParticles = [];
+          phase = 'done';
+        }
+      }
+    }
+
+    function drawNameParticles(now) {
+      if (!nameParticles.length) return;
+      ctx.save();
+      ctx.globalCompositeOperation = 'lighter';
+      for (const p of nameParticles) {
+        let alpha = 1;
+        let x = p.x, y = p.y;
+
+        if (phase === 'hold') {
+          // Subtle twinkle while the name shines, then it fades near the end.
+          alpha = 0.72 + 0.28 * Math.sin(now * 0.003 + p.phase);
+          const fadeOut = phaseTime > PHASES.hold - 700 ? clamp01((PHASES.hold - phaseTime) / 700) : 1;
+          alpha *= fadeOut;
+          x += Math.sin(now * 0.0016 + p.phase) * 0.7;
+          y += Math.cos(now * 0.0013 + p.phase) * 0.7;
+        } else if (phase === 'disperse') {
+          alpha = clamp01(1 - phaseTime / PHASES.disperse);
+        } else if (phase === 'gather' || phase === 'burst') {
+          alpha = 0.95;
+        }
+
+        ctx.fillStyle = p.color;
+        if (phase === 'hold' || phase === 'static') {
+          // Soft halo so the settled name glows and reads clearly.
+          ctx.globalAlpha = alpha * 0.16;
+          ctx.beginPath();
+          ctx.arc(x, y, p.size * 2.6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(x, y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      ctx.globalAlpha = 1;
+    }
+
+    /* ============================================================
+       Show sequence (Open / Replay)
+       ============================================================ */
+    let showStarted = false;
+    const startScreen = document.getElementById('startScreen');
+    const greetingScreen = document.getElementById('greetingScreen');
+    const greetingInner = document.getElementById('greetingInner');
+    const secretBtn = document.getElementById('secretBtn');
+    const secretMessage = document.getElementById('secretMessage');
+
+    function revealImmediately() {
+      // Reduced-motion path: place the name instantly, no flight.
+      const targets = getNameTargets();
+      nameParticles = targets.map(t => ({
+        x: t.x, y: t.y, vx: 0, vy: 0, sx: t.x, sy: t.y, tx: t.x, ty: t.y,
+        delay: 0, arc: 0, phase: rand(0, Math.PI * 2),
+        size: rand(1.5, 2.4), color: pick(CONFIG.goldColors),
+      }));
+      phase = 'static';
+      greetingInner.classList.add('revealed');
+      secretBtn.classList.add('armed');
+      // No animation loop in reduced-motion mode: paint the name once.
+      ctx.clearRect(0, 0, W, H);
+      drawStars(0);
+      drawNameParticles(0);
+    }
+
+    function startShow() {
+      showStarted = true;
+      nameParticles = [];
+      rockets = rockets.filter(r => !r.isMain);
+      greetingInner.classList.remove('revealed');
+      // Re-hide the secret so a replay feels like the first time.
+      secretMessage.hidden = true;
+      secretMessage.classList.remove('show');
+      secretBtn.classList.remove('armed', 'used');
+      secretBtn.disabled = false;
+      secretBtn.setAttribute('aria-expanded', 'false');
+      startScreen.classList.add('leaving');
+      greetingScreen.classList.remove('hidden');
+      greetingScreen.scrollTop = 0;
+      window.scrollTo(0, 0);
+
+      // Make sure the script font is ready before sampling the name.
+      if (document.fonts && document.fonts.load) {
+        document.fonts.load(`120px "Great Vibes"`, CONFIG.name).catch(() => {});
+      }
+
+      if (reducedMotion) {
+        revealImmediately();
+        return;
+      }
+
+      const c = nameCenter();
+      phase = 'rocket';
+      phaseTime = 0;
+      launchRocket(c.x, c.y, true, 1050);
+    }
+
+    document.getElementById('openBtn').addEventListener('click', startShow);
+    document.getElementById('replayBtn').addEventListener('click', () => {
+      if (!showStarted) return;
+      startShow();
+    });
+
+    /* ============================================================
+       Tap anywhere = another firework
+       ============================================================ */
+    let lastTapAt = 0;
+    window.addEventListener('pointerdown', e => {
+      if (!showStarted || reducedMotion) return;
+      if (e.target.closest && e.target.closest('button')) return;
+      const now = performance.now();
+      if (now - lastTapAt < 190) return;   // throttle rapid taps
+      lastTapAt = now;
+      launchRocket(e.clientX, e.clientY, false);
+    });
+
+    /* ============================================================
+       Hidden secret message
+       ============================================================ */
+    secretBtn.addEventListener('click', () => {
+      if (!secretMessage.hidden) return;
+      secretMessage.hidden = false;
+      secretMessage.classList.add('show');
+      secretBtn.setAttribute('aria-expanded', 'true');
+      secretBtn.classList.add('used');   // moon stays, but stops being a button
+      secretBtn.disabled = true;
+
+      // Celebrate the reveal with a firework. (Skipped for reduced motion.)
+      if (!reducedMotion) {
+        const r = secretMessage.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = Math.max(r.top + 10, 90);
+        launchRocket(cx, cy, false, 750);
+        setTimeout(() => launchRocket(cx + rand(-70, 70), cy + rand(-26, 10), false, 700), 260);
+      }
+    });
+
+    /* ============================================================
+       Main loop
+       ============================================================ */
+    let lastTime = 0;
+    function loop(now) {
+      const dtMs = Math.min(now - lastTime || 16.7, 50);   // cap dt after tab-switch jumps
+      lastTime = now;
+      const step = dtMs / 16.7;                            // frame-normalised step
+
+      ctx.clearRect(0, 0, W, H);
+      drawStars(now);
+      updateRockets(dtMs, step);
+      drawRockets();
+      updateSparks(step);
+      drawSparks();
+      updateNameParticles(dtMs, step, now);
+      drawNameParticles(now);
+
+      requestAnimationFrame(loop);
+    }
+
+    /* ---------- Init ---------- */
+    resize();
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(resize, 140);
+    });
+
+    if (reducedMotion) {
+      document.getElementById('tapHint').style.display = 'none';
+      // Draw the static sky + stars once; no animation loop needed.
+      ctx.clearRect(0, 0, W, H);
+      drawStars(0);
+    } else {
+      requestAnimationFrame(loop);
+    }
+
+  </script>
+</body>
+</html>
