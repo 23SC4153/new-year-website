@@ -118,6 +118,7 @@
     #startScreen.leaving { opacity: 0; visibility: hidden; pointer-events: none; }
 
     .card {
+      position: relative;
       width: min(88vw, 420px);
       background: linear-gradient(160deg, #7d1838 0%, var(--maroon) 55%, var(--maroon-dark) 100%);
       border: 1px solid var(--line);
@@ -211,18 +212,45 @@
       margin-bottom: 26px;
     }
 
-    /* ---------- Hidden secret message (revealed via the moon button) ---------- */
+    /* ---------- Secret page (revealed via the moon button) — its own full screen ---------- */
     .secret-message {
-      max-width: 42ch;
-      margin: 0 auto 28px;
-      padding: 20px 22px;
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      background: linear-gradient(160deg, rgba(125, 24, 56, 0.55), rgba(87, 15, 38, 0.55));
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: block;
+      overflow-y: auto;
+      max-width: none;
+      margin: 0;
+      padding: clamp(56px, 12vh, 110px) 22px calc(28px + env(safe-area-inset-bottom));
+      border: 0;
+      border-radius: 0;
+      text-align: center;
+      background:
+        radial-gradient(1200px 700px at 80% -10%, #1b3a66 0%, transparent 55%),
+        radial-gradient(900px 600px at 10% 110%, #162f56 0%, transparent 50%),
+        var(--navy);
       color: var(--cream);
-      font-size: 0.98rem;
+      font-size: 1.05rem;
       line-height: 1.7;
     }
+    .secret-message[hidden] { display: none !important; }
+    .secret-close {
+      position: absolute;
+      top: calc(14px + env(safe-area-inset-top));
+      right: 16px;
+      width: 42px;
+      height: 42px;
+      font-family: inherit;
+      font-size: 1.05rem;
+      line-height: 1;
+      color: var(--cream);
+      background: rgba(125, 24, 56, 0.65);
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    .secret-close:hover { filter: brightness(1.2); }
+    .secret-close:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
     .secret-message .secret-title {
       display: block;
       font-size: 1.7rem;
@@ -240,10 +268,175 @@
     .actions { display: flex; flex-direction: column; align-items: center; gap: 14px; }
     .hint { font-size: 0.82rem; color: var(--cream-dim); }
 
+    /* ---------- Cats! Meme-cat stickers + photo gallery ---------- */
+    /* Photo stickers peeking over the start card (emoji shows if a photo fails) */
+    .card-cat {
+      position: absolute;
+      z-index: 3;
+      width: 88px;
+      height: 88px;
+      display: grid;
+      place-items: center;
+      font-size: 2.6rem;
+      background: var(--cream);
+      border: 4px solid var(--cream);
+      border-radius: 18px;
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      pointer-events: none;
+    }
+    .card-cat img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .card-cat--tl { top: -36px; left: -24px; transform: rotate(-9deg); animation: catBob 3.4s ease-in-out infinite; --r: -9deg; }
+    .card-cat--br { bottom: -32px; right: -20px; width: 78px; height: 78px; transform: rotate(8deg); animation: catBob 3.8s ease-in-out 0.7s infinite; --r: 8deg; }
+
+    .card-cat-row { margin-top: 18px; font-size: 1.45rem; letter-spacing: 0.35em; text-indent: 0.35em; }
+
+    /* Floating emoji cat stickers around the start screen */
+    .float-cat {
+      position: absolute;
+      z-index: 1;
+      font-size: clamp(1.7rem, 6vw, 2.6rem);
+      line-height: 1;
+      filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.4));
+      pointer-events: none;
+      animation: catBob 3.2s ease-in-out infinite;
+    }
+    .float-cat.f1 { top: 7%;  left: 6%;  --r: -12deg; }
+    .float-cat.f2 { top: 12%; right: 9%;  --r: 10deg;  animation-delay: 0.5s; }
+    .float-cat.f3 { top: 42%; left: 3%;   --r: 8deg;   animation-delay: 1.1s; }
+    .float-cat.f4 { top: 44%; right: 4%;  --r: -9deg;  animation-delay: 0.3s; }
+    .float-cat.f5 { bottom: 16%; left: 8%;  --r: 11deg;  animation-delay: 0.9s; }
+    .float-cat.f6 { bottom: 9%;  right: 11%; --r: -7deg; animation-delay: 1.5s; }
+    .float-cat.f7 { top: 26%; right: 20%; font-size: clamp(1.2rem, 4vw, 1.7rem); --r: 14deg; animation-delay: 1.8s; }
+    .float-cat.f8 { bottom: 30%; left: 18%; font-size: clamp(1.2rem, 4vw, 1.7rem); --r: -14deg; animation-delay: 0.2s; }
+    @keyframes catBob {
+      0%, 100% { transform: rotate(var(--r, 0deg)) translateY(0); }
+      50% { transform: rotate(var(--r, 0deg)) translateY(-11px); }
+    }
+
+    /* Cat in the secret message */
+    /* "Hi mommy" cat — lives ONLY inside the secret message (moon button reveals it) */
+    .secret-cat {
+      position: relative;
+      display: grid; place-items: center;
+      width: min(210px, 68%);
+      aspect-ratio: 4 / 5;
+      margin: 0 auto 16px;
+      font-size: 3rem;
+      background: var(--cream);
+      border: 4px solid var(--cream);
+      border-radius: 16px;
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+      transform: rotate(-2deg);
+      pointer-events: none;
+    }
+    .secret-cat img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+
+    /* ---------- Meme-cat gallery (many cats!) ---------- */
+    .cats-section { margin: 6px auto 26px; }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      align-items: start;
+      gap: 16px;
+      text-align: left;
+    }
+    .cat-tile {
+      position: relative;
+      margin: 0;
+      padding: 7px 7px 0;
+      background: var(--cream);
+      border-radius: 16px;
+      box-shadow: 0 16px 34px rgba(0, 0, 0, 0.4);
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+    .cat-tile:nth-child(odd) { transform: rotate(-1.6deg); }
+    .cat-tile:nth-child(even) { transform: rotate(1.4deg); }
+    .cat-tile:hover { transform: rotate(0deg) scale(1.03); }
+    .cat-tile:focus-within { transform: rotate(0deg) scale(1.03); }
+    .cat-tile--hero { grid-column: 1 / -1; width: min(100%, 340px); margin: 0 auto; transform: rotate(-1.5deg); }
+    .cat-tile--hero:hover { transform: rotate(0deg) scale(1.015); }
+
+    /* Fallback sits BEHIND the photo (and caption) — only visible if the photo fails to load */
+    .cat-fallback {
+      position: absolute;
+      inset: 7px;
+      z-index: 0;
+      display: grid;
+      place-items: center;
+      font-size: 3.6rem;
+      border-radius: 11px;
+      background: linear-gradient(160deg, #f7e3b0, #eecf8a);
+    }
+    .cat-tile img {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 11px;
+      background: #f2d491;
+    }
+    .cat-tile figcaption {
+      position: relative;
+      z-index: 1;
+      background: var(--cream);
+      padding: 9px 6px 11px;
+      color: var(--maroon-dark);
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      text-align: center;
+      line-height: 1.45;
+    }
+    .cat-tile figcaption small {
+      display: block;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      text-transform: none;
+      color: rgba(87, 15, 38, 0.7);
+    }
+    @keyframes catBounce {
+      0% { transform: scale(1) rotate(0deg); }
+      35% { transform: scale(1.07) rotate(-2deg); }
+      70% { transform: scale(0.97) rotate(2deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .cat-tile.cat-bounce { animation: catBounce 0.55s ease; }
+
+    .cat-credit { margin-top: 16px; font-size: 0.68rem; line-height: 1.6; color: var(--cream-dim); }
+    .cat-credit a { color: var(--gold-soft); }
+
+    .btn--cats { background: transparent; }
+    .btn--cats:hover { background: rgba(232, 195, 106, 0.14); }
+
+    /* Cats raining from the sky + mini bursts where you tap a cat */
+    .rain-cat, .burst-cat {
+      position: fixed;
+      z-index: 50;
+      pointer-events: none;
+      line-height: 1;
+      filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.45));
+    }
+    .rain-cat { top: -70px; animation-name: catFall; animation-timing-function: linear; animation-fill-mode: forwards; }
+    @keyframes catFall {
+      to { transform: translate(var(--drift, 0px), 112vh) rotate(var(--spin, 300deg)); }
+    }
+
     /* ---------- Small screens / landscape tweaks ---------- */
     @media (max-width: 480px) {
       .moon-btn { top: 3vh; right: 5vw; }
       .moon { width: 38px; height: 38px; }
+      .card-cat { width: 68px; height: 68px; font-size: 2rem; }
+      .card-cat--tl { top: -28px; left: -10px; }
+      .card-cat--br { bottom: -26px; right: -8px; width: 62px; height: 62px; }
+      .float-cat.f3, .float-cat.f4, .float-cat.f7, .float-cat.f8 { display: none; }
+      .cat-grid { gap: 11px; }
+      .secret-cat { width: min(170px, 72%); font-size: 2.4rem; }
     }
     @media (max-height: 500px) and (orientation: landscape) {
       #nameAnchor { height: 120px; }
@@ -259,6 +452,12 @@
       .moon-hint { transition: none; }
       .btn { transition: none; }
       .btn:hover, .btn:active { transform: none; }
+      .float-cat, .card-cat { animation: none; }
+      .cat-tile { transition: none; }
+      .cat-tile:nth-child(odd), .cat-tile:nth-child(even), .cat-tile--hero { transform: none; }
+      .cat-tile:hover, .cat-tile:focus-within { transform: none; }
+      .cat-tile.cat-bounce { animation: none; }
+      .rain-cat { animation: none; display: none; }
     }
   </style>
 </head>
@@ -274,12 +473,25 @@
   <main>
     <!-- ================= Start screen ================= -->
     <section id="startScreen" class="screen">
+      <!-- Meme-cat stickers floating around the card -->
+      <span class="float-cat f1" aria-hidden="true">😹</span>
+      <span class="float-cat f2" aria-hidden="true">😻</span>
+      <span class="float-cat f3" aria-hidden="true">🐱</span>
+      <span class="float-cat f4" aria-hidden="true">😼</span>
+      <span class="float-cat f5" aria-hidden="true">🙀</span>
+      <span class="float-cat f6" aria-hidden="true">😸</span>
+      <span class="float-cat f7" aria-hidden="true">🐈</span>
+      <span class="float-cat f8" aria-hidden="true">😺</span>
       <div class="card">
+        <!-- Grumpy Cat peeking over the corners (emoji shows if the photo can't load) -->
+        <span class="card-cat card-cat--tl" aria-hidden="true">😾<img src="https://commons.wikimedia.org/wiki/Special:FilePath/Grumpy_Cat_(cropped_close).jpg?width=300" alt="" loading="lazy" onerror="this.remove()" /></span>
+        <span class="card-cat card-cat--br" aria-hidden="true">😹<img src="https://commons.wikimedia.org/wiki/Special:FilePath/Lil-Bub-2013_(cropped).jpg?width=300" alt="" loading="lazy" onerror="this.remove()" /></span>
         <p class="eyebrow">✦ &nbsp;A New Year Wish&nbsp; ✦</p>
         <!-- Edit the name / text here -->
         <h1 class="script">Aila, I have something for you</h1>
-        <p class="sub">Tap open when you&rsquo;re ready.</p>
+        <p class="sub">Tap open when you&rsquo;re ready.<br />Psst&hellip; many cats inside 🐱</p>
         <button id="openBtn" class="btn" type="button">Open</button>
+        <div class="card-cat-row" aria-hidden="true">🐱😹😻😼🐈</div>
       </div>
     </section>
 
@@ -300,20 +512,169 @@
         <!-- Edit the signature here -->
         <p class="sign">From, Kani</p>
 
-        <!-- Hidden message (revealed by tapping the moon): edit the text below -->
-        <p id="secretMessage" class="secret-message" hidden>
-          <span class="secret-title script">psst, Aila…</span>
-          I hope I&rsquo;m not just part of your 2027, I hope I&rsquo;m part of your
-          <span class="future">future</span> too.
-        </p>
+        <!-- ===== Many, many cats (meme cats + stickers) ===== -->
+        <section class="cats-section" aria-label="A gallery of many cute and meme cats for Aila">
+          <div class="cat-grid" id="catGrid">
+            <figure class="cat-tile cat-tile--hero">
+              <span class="cat-fallback" aria-hidden="true">😼</span>
+              <img src="https://i.pinimg.com/474x/6e/cd/a3/6ecda36c05b5d79b6b8a3f3f105fd66f.jpg" alt="Cat sitting in grass with meme text: What do you do for living? I do my best" loading="lazy" onerror="this.remove()" />
+              <figcaption>I do my best<small>&ldquo;What do you do for a living?&rdquo; &mdash; Pinterest meme</small></figcaption>
+            </figure>
+
+            <figure class="cat-tile">
+              <span class="cat-fallback" aria-hidden="true">😿</span>
+              <img src="https://i.pinimg.com/474x/e0/e4/6c/e0e46cf5f1cb95bacfa21abe3f4941f7.jpg" alt="Grumpy kitten sitting in bed with meme text: did you sleep well? me:" loading="lazy" onerror="this.remove()" />
+              <figcaption>Did you sleep well?<small>me, every morning in 2027 &mdash; Pinterest meme</small></figcaption>
+            </figure>
+
+            <figure class="cat-tile">
+              <span class="cat-fallback" aria-hidden="true">🙀</span>
+              <img src="https://i.pinimg.com/474x/97/f2/6a/97f26ab3e50527ec24d29ef9181190af.jpg" alt="White cat grimacing and lifting a paw, meme text about washing hands and water getting on your sleeve" loading="lazy" onerror="this.remove()" />
+              <figcaption>When you wash your hands&hellip;<small>&hellip;and the water gets on your sleeve</small></figcaption>
+            </figure>
+
+            <figure class="cat-tile">
+              <span class="cat-fallback" aria-hidden="true">😺</span>
+              <img src="https://i.pinimg.com/474x/41/e7/07/41e70736a71157bf8e4c84a80c19e677.jpg" alt="White cat giving a thumbs up, meme text: You've reached encouragement cat. Great job. Keep it up." loading="lazy" onerror="this.remove()" />
+              <figcaption>Encouragement cat<small>Great job. Keep it up.</small></figcaption>
+            </figure>
+
+            <figure class="cat-tile">
+              <span class="cat-fallback" aria-hidden="true">😾</span>
+              <img src="https://i.pinimg.com/474x/80/3d/28/803d28527034bc891c1ec9d9f5522a4a.jpg" alt="Tuxedo cat lounging on a couch, meme text: I don't always care, but when I do, I don't" loading="lazy" onerror="this.remove()" />
+              <figcaption>I don&rsquo;t always care<small>but when I do, I don&rsquo;t</small></figcaption>
+            </figure>
+
+            <figure class="cat-tile">
+              <span class="cat-fallback" aria-hidden="true">😻</span>
+              <img src="https://i.pinimg.com/474x/41/ff/75/41ff75c28cc00a501215e3a98e73d35a.jpg" alt="Orange cat on a shelf looking hopeful, meme text: When the waiter comes out with food but it's not yours" loading="lazy" onerror="this.remove()" />
+              <figcaption>Not your food!<small>when the waiter comes out&hellip; but it&rsquo;s not yours</small></figcaption>
+            </figure>
+
+            <figure class="cat-tile">
+              <span class="cat-fallback" aria-hidden="true">😿</span>
+              <img src="https://i.pinimg.com/474x/48/65/98/4865988734b362ea282c774c1e92ff40.jpg" alt="Black cat standing upright holding a red heart, meme text: Basically, any European coat of arms" loading="lazy" onerror="this.remove()" />
+              <figcaption>Heraldic cat<small>basically, any European coat of arms&hellip;</small></figcaption>
+            </figure>
+
+            <figure class="cat-tile">
+              <span class="cat-fallback" aria-hidden="true">😽</span>
+              <img src="https://i.pinimg.com/474x/4d/5d/6f/4d5d6f1d1506fdafd196a0661d6cd1c7.jpg" alt="Kitten close-up on a fluffy blanket, meme text: stalking? i was just educating myself on your lore" loading="lazy" onerror="this.remove()" />
+              <figcaption>Just educating myself<small>&ldquo;stalking&rdquo;? i was just educating myself on your lore</small></figcaption>
+            </figure>
+
+            <figure class="cat-tile">
+              <span class="cat-fallback" aria-hidden="true">😼</span>
+              <img src="https://i.pinimg.com/474x/3a/e1/6b/3ae16bf51399ecad97adf8d13bcad259.jpg" alt="Tuxedo cat stretching and sneezing on a cat tree, meme text about a last second photo" loading="lazy" onerror="this.remove()" />
+              <figcaption>Last-second photo<small>stretching, sneezing, and stealing hearts</small></figcaption>
+            </figure>
+
+            <figure class="cat-tile">
+              <span class="cat-fallback" aria-hidden="true">😻</span>
+              <img src="https://i.pinimg.com/474x/9c/21/8f/9c218fc7ed7365225de9e5ace41f4f66.jpg" alt="Black cat riding on the back of a goose in water, meme text: When y'all got nothing in common but you vibe" loading="lazy" onerror="this.remove()" />
+              <figcaption>Nothing in common, but we vibe<small>cat + goose = besties</small></figcaption>
+            </figure>
+
+            <figure class="cat-tile">
+              <span class="cat-fallback" aria-hidden="true">😽</span>
+              <img src="https://i.pinimg.com/474x/5d/38/94/5d3894548b75237ced1f61ec87c16bc1.jpg" alt="Two-panel photo of a tiny kitten and the same cat grown bigger, meme text: He grew" loading="lazy" onerror="this.remove()" />
+              <figcaption>He grew<small>from tiny loaf to big loaf</small></figcaption>
+            </figure>
+
+            <figure class="cat-tile">
+              <span class="cat-fallback" aria-hidden="true">😾</span>
+              <img src="https://i.pinimg.com/474x/b8/09/98/b8099805d8adc68e91dcf365271360f8.jpg" alt="Poorly made meme collage of cats in a pool with text: I may be dumb, but I'm also not smart" loading="lazy" onerror="this.remove()" />
+              <figcaption>I may be dumb<small>but I&rsquo;m also&hellip; not smart</small></figcaption>
+            </figure>
+
+            <figure class="cat-tile">
+              <span class="cat-fallback" aria-hidden="true">🙀</span>
+              <img src="https://i.pinimg.com/474x/54/37/fb/5437fbb827600f69894ecbbf5d39b0da.jpg" alt="Fluffy cat sitting in a garden looking up at the sky, meme text: I don't know what this cat is going through but I can relate" loading="lazy" onerror="this.remove()" />
+              <figcaption>I can relate<small>I don&rsquo;t know what this cat is going through&hellip;</small></figcaption>
+            </figure>
+
+            <figure class="cat-tile">
+              <span class="cat-fallback" aria-hidden="true">😺</span>
+              <img src="https://i.pinimg.com/474x/a1/b1/e8/a1b1e85f90678baa8013f9a430c6d108.jpg" alt="Close-up of a cream cat sticking its tongue out with a smug expression" loading="lazy" onerror="this.remove()" />
+              <figcaption>Smug cat energy<small>up to something in 2027</small></figcaption>
+            </figure>
+
+            <figure class="cat-tile">
+              <span class="cat-fallback" aria-hidden="true">😿</span>
+              <img src="https://i.pinimg.com/474x/6d/f9/d8/6df9d806a575c94a3b71edcf2d7a2634.jpg" alt="Grumpy cat wrapped in a light blue blanket like a burrito" loading="lazy" onerror="this.remove()" />
+              <figcaption>Blanket burrito<small>do not disturb (grumpy)</small></figcaption>
+            </figure>
+
+            <figure class="cat-tile">
+              <span class="cat-fallback" aria-hidden="true">🦈</span>
+              <img src="https://i.pinimg.com/474x/76/42/a4/7642a4ea946bc794c8888f610c85a3cc.jpg" alt="Grumpy cat wearing a shark costume hood sitting in a box" loading="lazy" onerror="this.remove()" />
+              <figcaption>Shark cat<small>apex predator of cuteness</small></figcaption>
+            </figure>
+
+            <figure class="cat-tile">
+              <span class="cat-fallback" aria-hidden="true">😽</span>
+              <img src="https://i.pinimg.com/474x/32/ae/62/32ae6216d58d8fec5f2c10acc1a4852e.jpg" alt="Three tiny kittens, black orange and grey, sleeping side by side" loading="lazy" onerror="this.remove()" />
+              <figcaption>Sleepy trio<small>three kittens, zero responsibilities</small></figcaption>
+            </figure>
+
+            <figure class="cat-tile">
+              <span class="cat-fallback" aria-hidden="true">😼</span>
+              <img src="https://i.pinimg.com/474x/13/88/2d/13882d60e9d4881de412a0cbd6e55e30.jpg" alt="Tuxedo cat with a huge toothy human-like grin resting its chin on its paw" loading="lazy" onerror="this.remove()" />
+              <figcaption>Say cheese!<small>new year, new smile</small></figcaption>
+            </figure>
+
+            <figure class="cat-tile">
+              <span class="cat-fallback" aria-hidden="true">🙀</span>
+              <img src="https://i.pinimg.com/474x/fe/d1/1f/fed11f0c5d2e1152e413dbe5ad5fde44.jpg" alt="Orange cat with a shocked guilty face, meme text: Me after I get blamed for something I 100% did" loading="lazy" onerror="this.remove()" />
+              <figcaption>100% did it<small>me after I get blamed for something I 100% did</small></figcaption>
+            </figure>
+
+            <figure class="cat-tile">
+              <span class="cat-fallback" aria-hidden="true">😽</span>
+              <img src="https://i.pinimg.com/474x/78/d3/b4/78d3b47d4468aea5816864622bd921e7.jpg" alt="Cat stretched tall with paws on the ceiling, meme text: I have been summoned" loading="lazy" onerror="this.remove()" />
+              <figcaption>I have been summoned<small>(cat stretched all the way to the ceiling)</small></figcaption>
+            </figure>
+
+            <figure class="cat-tile">
+              <span class="cat-fallback" aria-hidden="true">😺</span>
+              <img src="https://i.pinimg.com/474x/27/ce/c5/27cec5c96ee38cd6089849b78ae54c51.jpg" alt="Cat melting into a plastic container, meme text: I haz superpower! I am... liquid cat" loading="lazy" onerror="this.remove()" />
+              <figcaption>Liquid cat<small>I haz superpower!</small></figcaption>
+            </figure>
+
+            <figure class="cat-tile">
+              <span class="cat-fallback" aria-hidden="true">😿</span>
+              <img src="https://i.pinimg.com/474x/87/b4/d1/87b4d158b3952a10d0b70fb730606a7a.jpg" alt="Close-up of a wide-eyed cat, meme text: Me: I'm going to sleep early tonight. Also me at 3 AM watching memes" loading="lazy" onerror="this.remove()" />
+              <figcaption>3 AM meme time<small>going to sleep early tonight&hellip; also me at 3 AM</small></figcaption>
+            </figure>
+
+            <figure class="cat-tile">
+              <span class="cat-fallback" aria-hidden="true">😻</span>
+              <img src="https://i.pinimg.com/474x/94/29/76/942976f5a1d91cbf8e51ab970044b1ae.jpg" alt="White and black cat on a wooden floor giving a silly proud smile" loading="lazy" onerror="this.remove()" />
+              <figcaption>That smile<small>up to no good (probably)</small></figcaption>
+            </figure>
+
+          </div>
+
+          <p class="cat-credit">Gallery cats: Facebook/Pinterest-style meme posts via Pinterest &amp; meme banks. Card stickers: <a href="https://commons.wikimedia.org/wiki/Category:Grumpy_Cat" target="_blank" rel="noopener">Grumpy Cat</a> &amp; <a href="https://commons.wikimedia.org/wiki/Category:Lil_Bub" target="_blank" rel="noopener">Lil Bub</a> via Wikimedia Commons (CC&nbsp;BY-SA). 🐱</p>
+        </section>
 
         <div class="actions">
           <button id="replayBtn" class="btn" type="button">Replay</button>
-          <p class="hint" id="tapHint">Tap anywhere to launch a firework</p>
+          <button id="moreCatsBtn" class="btn btn--cats" type="button">🐱 More cats please!</button>
+          <p class="hint" id="tapHint">Tap anywhere to launch a firework &mdash; tap a cat for more cats</p>
         </div>
       </div>
     </section>
   </main>
+
+  <!-- Secret page (its own full screen, revealed by tapping the moon): edit the text below -->
+  <p id="secretMessage" class="secret-message" hidden>
+    <button id="secretCloseBtn" class="secret-close" type="button" aria-label="Back to the greeting">✕</button>
+    <span class="secret-cat" aria-hidden="true">😻<img src="https://cdn.budgetpixel.com/posts/28716/1775096214948446641-3836645a-6db4-4d43-b916-74278c0ff68e.jpg" alt="" loading="lazy" onerror="this.remove()" /></span>
+    <span class="secret-title script">psst, Aila…</span>
+    I hope I&rsquo;m not just part of your 2026, I hope I&rsquo;m part of your
+    <span class="future">future</span> too.
+  </p>
 
   <script>
     'use strict';
@@ -648,6 +1009,7 @@
           phaseTime = 0;
           document.getElementById('greetingInner').classList.add('revealed');
           secretBtn.classList.add('armed');   // the moon becomes tappable now
+          rainCats(20);   // the greeting is up — raining meme cats!
         }
       } else if (phase === 'hold') {
         if (phaseTime >= PHASES.hold) {
@@ -730,6 +1092,7 @@
       phase = 'static';
       greetingInner.classList.add('revealed');
       secretBtn.classList.add('armed');
+      rainCats(20);   // no-op for reduced motion (checked inside)
       // No animation loop in reduced-motion mode: paint the name once.
       ctx.clearRect(0, 0, W, H);
       drawStars(0);
@@ -780,6 +1143,7 @@
     let lastTapAt = 0;
     window.addEventListener('pointerdown', e => {
       if (!showStarted || reducedMotion) return;
+      if (!secretMessage.hidden) return;   // secret page is open — taps there just close it
       if (e.target.closest && e.target.closest('button')) return;
       const now = performance.now();
       if (now - lastTapAt < 190) return;   // throttle rapid taps
@@ -795,7 +1159,7 @@
       secretMessage.hidden = false;
       secretMessage.classList.add('show');
       secretBtn.setAttribute('aria-expanded', 'true');
-      secretBtn.classList.add('used');   // moon stays, but stops being a button
+      secretBtn.classList.add('used');   // covered by the secret page; re-armed on close
       secretBtn.disabled = true;
 
       // Celebrate the reveal with a firework. (Skipped for reduced motion.)
@@ -807,6 +1171,88 @@
         setTimeout(() => launchRocket(cx + rand(-70, 70), cy + rand(-26, 10), false, 700), 260);
       }
     });
+
+    // The secret is its own full-screen page: ✕, tapping anywhere, or Esc goes back.
+    function closeSecret() {
+      if (secretMessage.hidden) return;
+      secretMessage.hidden = true;
+      secretMessage.classList.remove('show');
+      // Re-arm the moon so the secret page can be opened again.
+      secretBtn.classList.remove('used');
+      secretBtn.disabled = false;
+      secretBtn.setAttribute('aria-expanded', 'false');
+      try { secretBtn.focus({ preventScroll: true }); } catch (err) { /* focus is best-effort */ }
+    }
+    secretMessage.addEventListener('click', closeSecret);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeSecret();
+    });
+
+    /* ============================================================
+       Cats: raining cats + tap-a-cat bursts
+       ============================================================ */
+    const CAT_EMOJIS = ['🐱', '😹', '😻', '😼', '🙀', '😸', '😺', '😽', '😿', '🐈', '😾'];
+
+    function rainCats(count) {
+      if (reducedMotion) return;
+      for (let i = 0; i < (count || 24); i++) {
+        const el = document.createElement('span');
+        el.className = 'rain-cat';
+        el.setAttribute('aria-hidden', 'true');
+        el.textContent = pick(CAT_EMOJIS);
+        el.style.left = rand(2, 96) + 'vw';
+        el.style.fontSize = rand(26, 56) + 'px';
+        el.style.animationDuration = rand(2100, 4200) + 'ms';
+        el.style.animationDelay = rand(0, 900) + 'ms';
+        el.style.setProperty('--drift', rand(-70, 70) + 'px');
+        el.style.setProperty('--spin', rand(180, 420) + 'deg');
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 6500);
+      }
+    }
+
+    function burstCatsAt(x, y, count) {
+      if (reducedMotion) return;
+      for (let i = 0; i < (count || 7); i++) {
+        const el = document.createElement('span');
+        el.className = 'burst-cat';
+        el.setAttribute('aria-hidden', 'true');
+        el.textContent = pick(CAT_EMOJIS);
+        el.style.left = x + 'px';
+        el.style.top = y + 'px';
+        el.style.fontSize = rand(22, 42) + 'px';
+        document.body.appendChild(el);
+        const dx = rand(-110, 110);
+        const dy = rand(-150, -30);
+        try {
+          const anim = el.animate([
+            { transform: 'translate(-50%, -50%) scale(0.6) rotate(0deg)', opacity: 1 },
+            { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1.25) rotate(${rand(-160, 160)}deg)`, opacity: 0 },
+          ], { duration: rand(700, 1100), easing: 'ease-out' });
+          anim.onfinish = () => el.remove();
+        } catch (err) {
+          el.remove();
+        }
+        setTimeout(() => el.remove(), 1800);   // safety net
+      }
+    }
+
+    // Tap a cat in the gallery: it bounces and mini-cats burst out of it.
+    const catGrid = document.getElementById('catGrid');
+    if (catGrid) {
+      catGrid.addEventListener('click', e => {
+        const tile = e.target.closest ? e.target.closest('.cat-tile') : null;
+        if (!tile) return;
+        tile.classList.remove('cat-bounce');
+        void tile.offsetWidth;   // restart the bounce animation
+        tile.classList.add('cat-bounce');
+        const r = tile.getBoundingClientRect();
+        burstCatsAt(r.left + r.width / 2, r.top + r.height / 2, 7);
+      });
+    }
+
+    const moreCatsBtn = document.getElementById('moreCatsBtn');
+    if (moreCatsBtn) moreCatsBtn.addEventListener('click', () => rainCats(28));
 
     /* ============================================================
        Main loop
